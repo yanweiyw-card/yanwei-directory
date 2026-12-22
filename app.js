@@ -1,6 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const paths = {
+  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 6v6l4 2',
   directory:'M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM3 8h3m-3 4h3m-3 4h3M10 16v-.6a3.3 2.4 0 0 1 6.6 0v.6M15.3 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
   book:'M12 6c-3-2-6-2.5-10-1.4v14c4-1.1 7-.6 10 1.4 3-2 6-2.5 10-1.4v-14c-4-1.1-7-.6-10 1.4Zm0 0v14',
   save:'M6 3h12a1 1 0 0 1 1 1v17l-7-4.6L5 21V4a1 1 0 0 1 1-1Z',
@@ -35,6 +36,8 @@ const paths = {
 };
 function icon(n){return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[n]+'"/></svg>'}
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+$('updated').dateTime=updatedAt;
+$('updated').textContent=updatedAt.slice(0,16).replaceAll('-','/').replace('T',' ');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='yanwei.directory.favorites.v1';
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
@@ -46,7 +49,8 @@ let view=store.get('yanwei.layout')==='list'?'list':'grid',state,toastTimer;
 function toast(s){$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('on'),2000)}
 const labels={dm:'DM 型錄',products:'產品介紹',downloads:'資料下載',cases:'工程實績',services:'服務項目',info:'商家資訊',news:'產品報導'};
 const normalize=t=>t.normalize('NFKC').toLowerCase().replaceAll('臺','台').replaceAll('瓷磚','磁磚').replaceAll('汙','污').replaceAll('傢俱','家具').replaceAll('不銹','不鏽').replaceAll('冷氣','空調').replaceAll('除溼','除濕').replaceAll('鷹架','施工架').replaceAll('防震','制震').replaceAll('智能','智慧').replaceAll('型錄','dm').replace(/[\s(）)（.、/·-]/g,'');
-for(const v of vendors)v.search=normalize([v.name,v.alias,v.work,v.city,v.phone,v.kind.join('廠商')+'廠商',labels[v.type],v.note,...v.cats.map(i=>categories[i])].filter(Boolean).join(' '));
+const newCount=vendors.filter(v=>v.edition).length;
+for(const v of vendors)v.search=normalize([v.name,v.alias,v.work,v.city,v.phone,v.kind.join('廠商')+'廠商',labels[v.type],v.note,v.edition,v.edition?'本次新增':'',...(v.extra||[]).flatMap(e=>[e.label,e.note]),...v.cats.map(i=>categories[i])].filter(Boolean).join(' '));
 const cities=[...new Set(vendors.map(v=>v.city).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));
 $('city').innerHTML='<option value="">全部縣市</option>'+cities.map(c=>'<option>'+esc(c)+'</option>').join('');
 $('cat').innerHTML='<option value="">全部分類</option>'+categories.map((c,i)=>'<option value="'+i+'">'+c+'</option>').join('');
@@ -91,7 +95,7 @@ function external(url,inner,cls='resource'){
  return '<a class="'+cls+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+inner+icon('external')+'</a>';
 }
 function resource(v){
- if(v.link)return external(v.link,(v.type==='dm'?icon('book'):'')+labels[v.type],v.type==='dm'?'resource dm':'resource');
+ if(v.link)return external(v.link,(v.type==='dm'?icon('book'):'')+esc(v.edition||labels[v.type]),v.type==='dm'?'resource dm':'resource');
  if(v.site)return external(v.site,v.site.includes('facebook.com')?'商家社群':'廠商網站');
  return '<span class="resource">查看資料'+icon('next')+'</span>';
 }
@@ -118,6 +122,7 @@ function render(){
  $('heading').textContent=state.tab==='saved'?'我的收藏':state.tab==='dm'?'DM 型錄':state.q?'搜尋結果':state.cat!==''?categories[state.cat]:state.kind?state.kind+'廠商':state.city||'全部廠商';
  $('count').textContent=list.length+' 家';
  $('applied').innerHTML=(filtered?['q','cat','kind','city'].filter(k=>state[k]).map(k=>'<button data-remove="'+k+'">'+esc(k==='cat'?categories[state.cat]:state[k])+icon('close')+'</button>').join('')+'<button data-reset>清除篩選</button>':'');
+ if(state.tab==='dm'&&!filtered&&newCount)$('applied').innerHTML='<button data-new>本次新增 '+newCount+' 家'+icon('next')+'</button>';
  $('cards').className=view;
  const noSaved=state.tab==='saved'&&!saved.size;
  $('cards').innerHTML=list.length?list.slice((state.page-1)*size,state.page*size).map(card).join(''):'<div class="empty">'+icon(noSaved?'save':'search')+'<h3>'+(noSaved?'還沒有收藏廠商':'找不到符合條件的廠商')+'</h3><p>'+(noSaved?'點選廠商卡片上的書籤，即可在這台裝置收藏。':'試試其他關鍵字，或移除部分篩選條件。')+'</p><button class="primary" data-tab="all">瀏覽全部廠商</button></div>';
@@ -146,7 +151,8 @@ function showProfile(v){
  '<h2 id="company">'+name+'</h2><div class="location">'+(v.city?icon('pin')+v.city+'<span>·</span>':'')+v.kind.join('、')+'廠商</div>'+
  '<div class="specialty"><b>產品與服務</b><p>'+esc(v.work)+'</p>'+
  '<div class="tags">'+v.cats.map(i=>'<button data-cat="'+i+'">'+categories[i]+'</button>').join('')+'</div></div>'+
- '<div class="records">'+(v.link?record(v.link,v.type==='dm'?'book':'external',labels[v.type],esc(v.note||domain(v.link))):'')+
+ '<div class="records">'+(v.link?record(v.link,v.type==='dm'?'book':'external',esc(v.edition||labels[v.type]),esc(v.note||domain(v.link))):'')+
+ (v.extra||[]).map(e=>record(e.url,e.original?'external':'book',esc(e.label),e.note?esc(e.note):domain(e.url))).join('')+
  (v.window?record(v.window,'book','DM 型錄','窗型目錄'):'')+
  (v.site?record(v.site,'globe',official,domain(v.site)):'')+
  (v.phone?'<a class="record" href="tel:'+v.phone.replaceAll('-','')+'">'+icon('phone')+'<span><strong>'+v.phone+'</strong><small>公司電話</small></span>'+icon('next')+'</a>':'')+
@@ -198,6 +204,7 @@ document.addEventListener('click',e=>{
  else if(a.view){view=a.view;store.set('yanwei.layout',view);render()}
  else if(a.page)update({page:Number(a.page)},true);
  else if(a.remove)update({[a.remove]:''});
+ else if('new' in a)update({q:'本次新增'});
  else if('reset' in a)update({...defaults(),tab:state.tab});
  else if(b.closest('.quick'))update({...defaults(),q:b.textContent});
  else if(b.id==='top')window.scrollTo({top:0,behavior:'smooth'});

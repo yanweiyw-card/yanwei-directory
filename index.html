@@ -12,9 +12,9 @@
   <meta property="og:description" content="查找材料廠商、施工團隊、工程實績與產品型錄。">
   <meta property="og:image" content="https://yanweiyw-card.github.io/yanwei-directory/architecture.webp">
   <link rel="icon" type="image/png" href="yanwei.png">
-  <link rel="stylesheet" href="style.css">
-  <script src="directory.js" defer></script>
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=202612221343">
+  <script src="directory.js?v=202612221343" defer></script>
+  <script src="app.js?v=202612221343" defer></script>
 </head>
 <body>
 <header>
@@ -52,7 +52,10 @@
     </aside>
     <section class="content" aria-labelledby="heading">
       <div class="toolbar">
-        <div class="results"><h2 id="heading">全部廠商</h2><span id="count" aria-live="polite"></span></div>
+        <div class="summary">
+          <div class="results"><h2 id="heading">全部廠商</h2><span id="count" aria-live="polite"></span></div>
+          <div class="updated"><i data-icon="clock"></i>最後更新 <time id="updated"></time><span>台灣時間</span></div>
+        </div>
         <div class="filters">
           <label class="select mobile"><i data-icon="layers"></i><select id="cat" aria-label="專業分類"></select><i data-icon="down"></i></label>
           <label class="select"><i data-icon="case"></i><select id="kind" aria-label="廠商類型"><option value="">全部類型</option><option value="材料">材料廠商</option><option value="施工">施工廠商</option></select><i data-icon="down"></i></label>
