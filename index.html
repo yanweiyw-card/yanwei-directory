@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#292063">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>彥韋機構廠商黃頁簿</title>
+  <meta name="description" content="按專業、縣市和服務項目查找建材供應商、工程團隊與產品型錄。">
+  <meta property="og:title" content="彥韋機構廠商黃頁簿">
+  <meta property="og:description" content="查找材料廠商、施工團隊、工程實績與產品型錄。">
+  <meta property="og:image" content="https://yanweiyw-card.github.io/yanwei-directory/architecture.webp">
+  <link rel="icon" type="image/png" href="yanwei.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="directory.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="identity" href="./" aria-label="彥韋機構廠商黃頁簿首頁"><img src="yanwei.png" alt="YAN WEI"><span>彥韋機構</span></a>
+    <nav aria-label="主要頁面">
+      <button data-tab="all" class="selected"><i data-icon="directory"></i>廠商名錄</button>
+      <button data-tab="dm"><i data-icon="book"></i>DM 型錄</button>
+      <button data-tab="saved"><i data-icon="save"></i>我的收藏<span id="savedCount" hidden></span></button>
+    </nav>
+    <button class="share" id="share"><i data-icon="share"></i>分享<span>網站</span></button>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="wrap banner">
+      <img class="architecture" src="architecture.webp" alt="" fetchpriority="high">
+      <div class="intro">
+        <div class="overline">YAN WEI <b></b> VENDOR DIRECTORY</div>
+        <h1>彥韋機構廠商<span>黃頁簿</span></h1>
+        <form role="search" id="searchForm">
+          <i data-icon="search"></i>
+          <input type="search" autocomplete="off" id="query" aria-label="搜尋廠商、產品、工種或縣市" placeholder="搜尋廠商名稱、產品或服務項目">
+          <button type="button" id="clear" aria-label="清空關鍵字" hidden><i data-icon="close"></i></button>
+          <button type="submit" class="searchButton">搜尋</button>
+        </form>
+        <div class="quick"><span>熱門搜尋</span><button>磁磚</button><button>氣密窗</button><button>防水</button><button>衛浴</button><button>空調</button></div>
+      </div>
+    </div>
+  </section>
+  <div class="wrap layout" id="directory">
+    <aside>
+      <div class="asideTitle"><i data-icon="layers"></i>專業分類</div>
+      <div id="categories"></div>
+    </aside>
+    <section class="content" aria-labelledby="heading">
+      <div class="toolbar">
+        <div class="results"><h2 id="heading">全部廠商</h2><span id="count" aria-live="polite"></span></div>
+        <div class="filters">
+          <label class="select mobile"><i data-icon="layers"></i><select id="cat" aria-label="專業分類"></select><i data-icon="down"></i></label>
+          <label class="select"><i data-icon="case"></i><select id="kind" aria-label="廠商類型"><option value="">全部類型</option><option value="材料">材料廠商</option><option value="施工">施工廠商</option></select><i data-icon="down"></i></label>
+          <label class="select"><i data-icon="pin"></i><select id="city" aria-label="所在縣市"></select><i data-icon="down"></i></label>
+        </div>
+        <div class="switch" role="group" aria-label="顯示方式">
+          <button data-view="grid" aria-label="卡片檢視" title="卡片檢視"><i data-icon="grid"></i></button>
+          <button data-view="list" aria-label="清單檢視" title="清單檢視"><i data-icon="list"></i></button>
+        </div>
+      </div>
+      <div id="applied"></div>
+      <div id="cards"></div>
+      <div id="paging"></div>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap foot"><span>彥韋機構廠商黃頁簿</span><span>產品規格與聯絡方式請以廠商最新公告為準。</span><button id="top">回到頂端 <i data-icon="up"></i></button></div></footer>
+<dialog id="profile" aria-labelledby="company"></dialog>
+<dialog id="sharePanel" aria-labelledby="shareTitle"></dialog>
+<div role="status" id="toast"></div>
+<noscript>請啟用 JavaScript 以使用廠商搜尋功能。</noscript>
+</body></html>
